@@ -1,5 +1,13 @@
 # Changelog
 
+## [25.30.68](https://github.com/sava-software/solana-version-catalog/compare/25.30.67...25.30.68) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** bump grpc from 1.85.1 to 1.86.0 ([#187](https://github.com/sava-software/solana-version-catalog/issues/187)) ([9b76fd9](https://github.com/sava-software/solana-version-catalog/commit/9b76fd945af3e4cca4dd936aaa607ec25e74621b))
+* **deps:** bump savaJsonIterator to 25.4.0 ([bc5319a](https://github.com/sava-software/solana-version-catalog/commit/bc5319acc2f231fb857d3c5433bfdfe89f3d01b7))
+
 ## [25.30.67](https://github.com/sava-software/solana-version-catalog/compare/25.30.66...25.30.67) (2026-11-27)
 
 
