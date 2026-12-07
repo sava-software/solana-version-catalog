@@ -1,5 +1,12 @@
 # Changelog
 
+## [25.30.69](https://github.com/sava-software/solana-version-catalog/compare/25.30.68...25.30.69) (2026-12-07)
+
+
+### Bug Fixes
+
+* **deps:** bump sava to 25.13.5 ([c747abc](https://github.com/sava-software/solana-version-catalog/commit/c747abcb82a4f664329ad724e70b217fee81e21f))
+
 ## [25.30.68](https://github.com/sava-software/solana-version-catalog/compare/25.30.67...25.30.68) (2026-12-03)
 
 
