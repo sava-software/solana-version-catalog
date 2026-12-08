@@ -1,5 +1,12 @@
 # Changelog
 
+## [25.30.72](https://github.com/sava-software/solana-version-catalog/compare/25.30.71...25.30.72) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** bump glamSDK to 25.26.0 ([a4420ca](https://github.com/sava-software/solana-version-catalog/commit/a4420ca4f6e987d19fe9e02e35d02867940c5089))
+
 ## [25.30.71](https://github.com/sava-software/solana-version-catalog/compare/25.30.70...25.30.71) (2026-12-07)
 
 
