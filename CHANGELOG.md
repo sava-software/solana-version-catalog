@@ -1,5 +1,14 @@
 # Changelog
 
+## [25.30.73](https://github.com/sava-software/solana-version-catalog/compare/25.30.72...25.30.73) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** bump google-cloud-kms to 2.107.0 ([e444f0d](https://github.com/sava-software/solana-version-catalog/commit/e444f0d83abb9c7c57e57dec89a448a8e9b3cfce))
+* **deps:** bump jetty from 12.1.15 to 12.1.16 ([#193](https://github.com/sava-software/solana-version-catalog/issues/193)) ([d937b08](https://github.com/sava-software/solana-version-catalog/commit/d937b08eba9f8e38432a6087b95d17cbc2d70f54))
+* **deps:** bump netty to 4.2.22.Final ([a4dfe2d](https://github.com/sava-software/solana-version-catalog/commit/a4dfe2d0304ab875d4163b26fad9c46e2b1cbeab))
+
 ## [25.30.72](https://github.com/sava-software/solana-version-catalog/compare/25.30.71...25.30.72) (2026-12-08)
 
 
