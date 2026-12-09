@@ -56,7 +56,7 @@ val helidon = "4.5.7"
 // https://github.com/netty/netty/releases
 val netty = "4.2.22.Final"
 
-val httpServers = "25.4.4"
+val httpServers = "25.4.5"
 
 // https://central.sonatype.com/artifact/com.google.cloud/google-cloud-kms
 val googleCloudKms = "2.107.0"
