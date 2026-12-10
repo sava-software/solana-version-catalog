@@ -1,5 +1,12 @@
 # Changelog
 
+## [25.30.75](https://github.com/sava-software/solana-version-catalog/compare/25.30.74...25.30.75) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** bump httpServers to 25.4.6 ([b93e262](https://github.com/sava-software/solana-version-catalog/commit/b93e262fff579338329c22381e71826436c09b4a))
+
 ## [25.30.74](https://github.com/sava-software/solana-version-catalog/compare/25.30.73...25.30.74) (2026-12-09)
 
 
