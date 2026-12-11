@@ -34,7 +34,7 @@ val bouncyCastle = "1.87"
 // https://central.sonatype.com/search?namespace=software.sava
 val sava = "25.13.5"
 
-val savaIDLClients = "25.20.3"
+val savaIDLClients = "25.21.0"
 //val savaIDLClientsBundle = savaIDLClients
 //val savaIDLClientsSPL = savaIDLClients
 
