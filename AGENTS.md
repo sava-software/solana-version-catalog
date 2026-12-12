@@ -46,7 +46,7 @@ the repository's pinned Gradle with local Maven fixtures when changed; test dire
 and transitive use, unused BOM constraints, and resolution/substitution failures.
 
 ```sh
-java scripts/PropagationTests.java --gradle /path/to/gradle-9.9.1/bin/gradle
+java scripts/PropagationTests.java --gradle /path/to/gradle-X.Y.Z/bin/gradle
 ```
 
 Use an already-installed distribution matching the wrapper; the integration

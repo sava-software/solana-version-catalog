@@ -230,7 +230,7 @@ The test runner also runs directly from source:
 java scripts/PropagationTests.java
 
 # Add offline integration tests using an installed Gradle matching the wrapper.
-java scripts/PropagationTests.java --gradle /path/to/gradle-9.9.1/bin/gradle
+java scripts/PropagationTests.java --gradle /path/to/gradle-X.Y.Z/bin/gradle
 ```
 
 The integration tests build local Maven fixtures and temporary consumers. They
