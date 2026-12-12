@@ -1,4 +1,4 @@
-# Sava Version Catalog & BOM [![Publish Release GitHub Packages](https://github.com/sava-software/solana-version-catalog/actions/workflows/publish-gh.yml/badge.svg)](https://github.com/sava-software/solana-version-catalog/actions/workflows/publish-gh.yml) [![Maven Central](https://img.shields.io/maven-central/v/software.sava/solana-version-catalog)](https://central.sonatype.com/artifact/software.sava/solana-version-catalog)
+# Sava Version Catalog & BOM [![Publish Release GitHub Packages](https://github.com/sava-software/solana-version-catalog/actions/workflows/publish-gh.yml/badge.svg)](https://github.com/sava-software/solana-version-catalog/actions/workflows/publish-gh.yml)
 
 A [Gradle Version Catalog](https://docs.gradle.org/current/userguide/version_catalogs.html#sec:importing-published-catalog)
 and [Platform (BOM)](https://docs.gradle.org/current/userguide/platforms.html) providing a coherent, tested set of
@@ -14,20 +14,16 @@ software.sava:solana-version-catalog
 After publishing a release, use the [downstream propagation workflow](downstream/README.md)
 to preview, prepare, and validate BOM pin updates in affected Sava and GLAM consumers.
 
-The snippets below use `25.22.11` as a placeholder — check the Maven Central badge above or
-the [releases page](https://github.com/sava-software/solana-version-catalog/releases) for the latest version.
+The snippets below use `X.Y.Z` as a placeholder — check the
+[releases page](https://github.com/sava-software/solana-version-catalog/releases) for the latest version.
 
 ## Repositories
 
-Signed releases are published to [Maven Central](https://central.sonatype.com/artifact/software.sava/solana-version-catalog)
-and [GitHub Packages](https://github.com/orgs/sava-software/packages). Note:
+Signed releases are published to [GitHub Packages](https://github.com/orgs/sava-software/packages).
+Maven Central holds no release of this catalog newer than `25.22.11`.
 
-- The newest releases may appear on GitHub Packages before Maven Central.
-- `software.sava:anchor-programs` is currently only published to GitHub Packages.
-
-Maven Central needs no configuration. To also resolve from GitHub
-Packages, [generate a classic token](https://github.com/settings/tokens) with the `read:packages` scope and add it
-to `$HOME/.gradle/gradle.properties`:
+To resolve from GitHub Packages, [generate a classic token](https://github.com/settings/tokens) with the
+`read:packages` scope and add it to `$HOME/.gradle/gradle.properties`:
 
 ```properties
 savaGithubPackagesUsername=GITHUB_USERNAME
@@ -46,7 +42,7 @@ its name, `savaGithubPackages`. The `sava-software/*` URL serves packages from
 dependencyResolutionManagement {
   repositories {
     mavenCentral()
-    // Only needed for artifacts or versions not yet on Maven Central:
+    // solana-version-catalog releases are published here:
     maven {
       name = "savaGithubPackages"
       url = uri("https://maven.pkg.github.com/sava-software/*")
@@ -55,7 +51,7 @@ dependencyResolutionManagement {
   }
   versionCatalogs {
     create("savaLibs") {
-      from("software.sava:solana-version-catalog:25.22.11")
+      from("software.sava:solana-version-catalog:X.Y.Z")
     }
   }
 }
@@ -110,14 +106,15 @@ The same coordinates can be used as a platform for version-less dependency decla
 
 ```kotlin
 dependencies {
-  implementation(platform("software.sava:solana-version-catalog:25.22.11"))
+  implementation(platform("software.sava:solana-version-catalog:X.Y.Z"))
 
   implementation("software.sava:sava-core")
   implementation("software.sava:sava-rpc")
 }
 ```
 
-Or imported from Maven:
+Or imported from Maven, once `~/.m2/settings.xml` declares the GitHub Packages repository and your token
+([GitHub's instructions](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-apache-maven-registry#authenticating-with-a-personal-access-token)):
 
 ```xml
 <dependencyManagement>
@@ -125,7 +122,7 @@ Or imported from Maven:
     <dependency>
       <groupId>software.sava</groupId>
       <artifactId>solana-version-catalog</artifactId>
-      <version>25.22.11</version>
+      <version>X.Y.Z</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -145,7 +142,7 @@ plugins {
 
 jvmDependencyConflicts {
   consistentResolution {
-    platform("software.sava:solana-version-catalog:25.22.11")
+    platform("software.sava:solana-version-catalog:X.Y.Z")
   }
 }
 ```
