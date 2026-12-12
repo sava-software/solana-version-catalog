@@ -14,6 +14,7 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.PosixFilePermission;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -67,6 +68,8 @@ public class PropagateCatalog {
   static volatile boolean stopping;
   /** Released when the run has recorded its outcome; the shutdown hook holds the JVM until then. */
   static final CountDownLatch RECORDED = new CountDownLatch(1);
+  /** The log of each Gradle command that ended by itself, in the order they ran, with how long it took. */
+  static final Map<Path, Duration> TIMED = new LinkedHashMap<>();
 
   static class Blocked extends Exception {
 
@@ -609,6 +612,7 @@ public class PropagateCatalog {
       builder.environment().putAll(cold.environment);
     }
     stopped("before running " + log.getFileName());
+    final long started = System.nanoTime();
     final var process = builder.start();
     running = process;
     final int code;
@@ -622,12 +626,20 @@ public class PropagateCatalog {
     } finally {
       running = null;
     }
+    final var time = Duration.ofNanos(System.nanoTime() - started);
     // A child that the hook, or the signal behind it, stopped: its exit code says nothing about the check.
     stopped("during " + log.getFileName(), code);
+    TIMED.put(log, time);
+    System.out.println("  " + cwd.getFileName() + ": Gradle took " + elapsed(time) + " (" + log.getFileName() + ")");
     if (code != 0) {
       final var reason = failureReason(log);
       throw new Blocked("Command exited " + code + (reason.isEmpty() ? "" : ": " + reason) + "; inspect " + log);
     }
+  }
+
+  static String elapsed(final Duration time) {
+    final long seconds = time.toSeconds();
+    return seconds < 60 ? seconds + "s" : seconds / 60 + "m " + seconds % 60 + "s";
   }
 
   static void stopProcess(final Process process) {
@@ -1079,7 +1091,8 @@ public class PropagateCatalog {
                       final Options args,
                       final Path directory,
                       final int selected,
-                      final boolean finished) throws IOException {
+                      final boolean finished,
+                      final long started) throws IOException {
     final var text = new StringBuilder("# Catalog propagation to " + args.version + "\n\nMode: " +
         (args.apply ? "apply and validate" : "preview (no source edits)") + ". Request: " +
         (args.consumers.isEmpty() ? "all registered consumers" : String.join(", ", args.consumers)) +
@@ -1091,6 +1104,15 @@ public class PropagateCatalog {
     }
     text.append("\nConsumers in this report: ").append(rows.size()).append(" of ").append(selected)
         .append(finished ? ".\n" : ". The run had not finished when this report was written.\n");
+    if (!TIMED.isEmpty()) {
+      text.append("\n| Gradle command | Elapsed |\n|---|---|\n");
+      for (final var timed : TIMED.entrySet()) {
+        text.append("| ").append(cell(relative(directory, timed.getKey()))).append(" | ")
+            .append(elapsed(timed.getValue())).append(" |\n");
+      }
+    }
+    text.append("\nElapsed since the run started: ").append(elapsed(Duration.ofNanos(System.nanoTime() - started)))
+        .append(".\n");
     text.append("\nNo commits, pushes, releases, or deployments were performed.\n\nExcluded consumers are outside the enabled registry; coverage is not ecosystem-wide.\n");
     Files.writeString(directory.resolve("summary.md"), text);
   }
@@ -1177,6 +1199,7 @@ public class PropagateCatalog {
         : args.reportDir).toAbsolutePath().normalize();
     Files.createDirectories(output.getParent());
     Files.createDirectory(output);
+    final long started = System.nanoTime();
     final var rows = new ArrayList<Row>();
     final var counts = new LinkedHashMap<String, Integer>();
     boolean failed = false;
@@ -1186,20 +1209,21 @@ public class PropagateCatalog {
       final var row = new Row(consumer.name);
       rows.add(row);
       if (consumer.enabled) {
-        process(consumer, args, output, row, () -> summary(rows, args, output, selected.size(), false));
+        process(consumer, args, output, row, () -> summary(rows, args, output, selected.size(), false, started));
       } else {
         row.status = "EXCLUDED";
         row.detail = consumer.notes;
       }
       counts.merge(row.status, 1, Integer::sum);
       System.out.println("  " + row.status + " [" + row.checkout + "]: " + row.detail);
-      summary(rows, args, output, selected.size(), false);
+      summary(rows, args, output, selected.size(), false, started);
       failed |= row.status.equals("BLOCKED") || row.status.equals("NEEDS REPAIR") ||
           (!args.consumers.isEmpty() && row.status.equals("EXCLUDED"));
     }
-    summary(rows, args, output, selected.size(), true);
+    summary(rows, args, output, selected.size(), true, started);
     System.out.println("\n" + String.join(", ", counts.entrySet().stream()
         .map(e -> e.getValue() + " " + e.getKey().toLowerCase(Locale.ROOT)).toList()));
+    System.out.println("Elapsed: " + elapsed(Duration.ofNanos(System.nanoTime() - started)));
     System.out.println("Report: " + output.resolve("summary.md"));
     return failed ? 1 : 0;
   }

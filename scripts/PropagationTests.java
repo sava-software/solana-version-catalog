@@ -536,6 +536,38 @@ class PropagationTests {
         contains(during, "The run had not finished when this report was written.");
       }
     });
+    test("the console and every report time the Gradle commands that have ended, a failed one too, and the run", () -> {
+      try (final var f = new Fixture(false)) {
+        f.config.setProperty("snapshotSummary", "timed");
+        f.saveConfig();
+        f.commit();
+        final var time = "(?:[0-9]+m )?[0-9]+s";
+        final var total = "(?m)^Elapsed since the run started: " + time + "\\.$";
+        final var validation = "(?m)^  consumer: Gradle took " + time + " \\(validation-0\\.log\\)$";
+        final var applied = f.run("timed", true, TARGET);
+        expect(applied, 0, "UPDATED");
+        for (final var log : List.of("baseline-0", "target-0", "validation-0")) {
+          matches(applied.summary, "(?m)^\\| fixture/" + log + "\\.log \\| " + time + " \\|$");
+          matches(applied.diagnostics, "(?m)^  consumer: Gradle took " + time + " \\(" + log + "\\.log\\)$");
+        }
+        matches(applied.summary, total);
+        matches(applied.diagnostics, "(?m)^Elapsed: " + time + "$");
+        // Written before the pin edit: the probe of the baseline had ended, nothing after it had started.
+        final var during = Files.readString(f.root.resolve("summary-during-validation.md"));
+        matches(during, "(?m)^\\| fixture/baseline-0\\.log \\| " + time + " \\|$");
+        matches(during, total);
+        require(!during.contains("target-0.log") && !during.contains("validation-0.log"),
+            "a command that had not ended was timed:\n" + during);
+        f.config.remove("snapshotSummary");
+        f.config.setProperty("validationFail", "true");
+        f.saveConfig();
+        final var failed = f.run("timed-failure", true, TARGET);
+        expect(failed, 1, "NEEDS REPAIR");
+        matches(failed.summary, "(?m)^\\| fixture/validation-0\\.log \\| " + time + " \\|$");
+        matches(failed.summary, total);
+        matches(failed.diagnostics, validation);
+      }
+    });
     test("a terminated apply stops its Gradle child and leaves the report of its pin edit", () -> {
       try (final var f = new Fixture(false)) {
         f.config.setProperty("validationHang", "true");
@@ -562,7 +594,12 @@ class PropagationTests {
           contains(summary, "| " + OLD + " | IN PROGRESS | Pin edit and validation had started");
           contains(summary, "The run had not finished when this report was written.");
           require(!summary.contains("Command exited"), "the stopped child was reported as a failed check:\n" + summary);
-          contains(Files.readString(f.root.resolve("terminated.log")), "Error: Stopped during validation-0.log");
+          final var console = Files.readString(f.root.resolve("terminated.log"));
+          contains(console, "Error: Stopped during validation-0.log");
+          // Nor is it a command that ended by itself: the probes before it are timed, and it is not.
+          contains(console, "Gradle took");
+          require(!Pattern.compile("Gradle took .*validation-0\\.log").matcher(console).find(),
+              "the stopped child was timed:\n" + console);
           contains(Files.readString(f.pin), "solanaBOMVersion \t= " + TARGET);
         } finally {
           helper.descendants().forEach(ProcessHandle::destroyForcibly);
@@ -1375,6 +1412,10 @@ class PropagationTests {
 
   static void contains(final String value, final String expected) {
     require(value.contains(expected), "Missing " + expected + " in:\n" + value);
+  }
+
+  static void matches(final String value, final String pattern) {
+    require(Pattern.compile(pattern).matcher(value).find(), "Nothing matches " + pattern + " in:\n" + value);
   }
 
   static void expect(final Result result, final int code, final String status) {
