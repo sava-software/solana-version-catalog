@@ -31,7 +31,7 @@ pluginManagement {
 }
 
 plugins {
-  id("software.sava.build") version "21.8.12"
+  id("software.sava.build") version "21.8.13"
 }
 
 include("solana-version-catalog")
