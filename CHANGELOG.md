@@ -1,5 +1,14 @@
 # Changelog
 
+## [25.30.77](https://github.com/sava-software/solana-version-catalog/compare/25.30.76...25.30.77) (2026-12-18)
+
+
+### Bug Fixes
+
+* **deps:** bump com.google.protobuf:protobuf-java from 4.36.2 to 4.37.0 ([#201](https://github.com/sava-software/solana-version-catalog/issues/201)) ([3416542](https://github.com/sava-software/solana-version-catalog/commit/34165425051ef47c315b07bf1fe8f999dcfcafdf))
+* **deps:** bump google-cloud-kms to 2.108.0 ([7ad43b1](https://github.com/sava-software/solana-version-catalog/commit/7ad43b19ec5fd53e47e0efb03e539c75971ee3b0))
+* **deps:** bump sava to 25.13.6 ([2bccb84](https://github.com/sava-software/solana-version-catalog/commit/2bccb843036577b10eb088ac6faf57fadc912d1e))
+
 ## [25.30.76](https://github.com/sava-software/solana-version-catalog/compare/25.30.75...25.30.76) (2026-12-11)
 
 
