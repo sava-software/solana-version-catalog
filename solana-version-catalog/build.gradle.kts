@@ -32,7 +32,7 @@ val savaJsonIterator = "25.4.0"
 val bouncyCastle = "1.87"
 
 // https://central.sonatype.com/search?namespace=software.sava
-val sava = "25.13.5"
+val sava = "25.13.6"
 
 val savaIDLClients = "25.21.0"
 //val savaIDLClientsBundle = savaIDLClients
