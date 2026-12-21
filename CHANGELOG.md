@@ -1,5 +1,13 @@
 # Changelog
 
+## [25.30.78](https://github.com/sava-software/solana-version-catalog/compare/25.30.77...25.30.78) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** bump google-cloud-kms to 2.109.0 ([64e6ce7](https://github.com/sava-software/solana-version-catalog/commit/64e6ce77648b57e2824138945b2a6ce607b44db2))
+* **deps:** bump helidon from 4.5.7 to 4.5.8 ([#205](https://github.com/sava-software/solana-version-catalog/issues/205)) ([0083c87](https://github.com/sava-software/solana-version-catalog/commit/0083c871fe51326746a3be97446697cc68a44e4f))
+
 ## [25.30.77](https://github.com/sava-software/solana-version-catalog/compare/25.30.76...25.30.77) (2026-12-18)
 
 
