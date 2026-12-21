@@ -59,7 +59,7 @@ val netty = "4.2.22.Final"
 val httpServers = "25.4.6"
 
 // https://central.sonatype.com/artifact/com.google.cloud/google-cloud-kms
-val googleCloudKms = "2.108.0"
+val googleCloudKms = "2.109.0"
 val savaRavina = "25.9.3"
 val savaIncidentClients = "25.7.0"
 
