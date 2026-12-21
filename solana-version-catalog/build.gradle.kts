@@ -51,7 +51,7 @@ val hikariCP = "7.1.0"
 // https://github.com/jetty/jetty.project/releases
 val jetty = "12.1.16"
 // https://central.sonatype.com/artifact/io.helidon.webserver/helidon-webserver
-val helidon = "4.5.7"
+val helidon = "4.5.8"
 // https://central.sonatype.com/artifact/io.netty/netty-codec-http
 // https://github.com/netty/netty/releases
 val netty = "4.2.22.Final"
