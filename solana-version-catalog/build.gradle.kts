@@ -68,7 +68,7 @@ val grpc = "1.86.0"
 // https://github.com/grpc/grpc-java?tab=readme-ov-file#generated-code
 // https://mvnrepository.com/artifact/com.google.protobuf/protoc
 // https://mvnrepository.com/artifact/com.google.protobuf/protobuf-java
-val googleProtobuf = "4.37.0"
+val googleProtobuf = "4.37.1"
 
 // https://central.sonatype.com/artifact/org.slf4j/slf4j-api
 // https://central.sonatype.com/artifact/org.slf4j/slf4j-jdk14
