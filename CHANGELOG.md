@@ -1,5 +1,12 @@
 # Changelog
 
+## [25.30.80](https://github.com/sava-software/solana-version-catalog/compare/25.30.79...25.30.80) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** bump savaJsonIterator to 25.4.1 ([e2d1ef3](https://github.com/sava-software/solana-version-catalog/commit/e2d1ef3017e794c70fd62a1102cbfdf8c5ca14cf))
+
 ## [25.30.79](https://github.com/sava-software/solana-version-catalog/compare/25.30.78...25.30.79) (2026-12-24)
 
 
