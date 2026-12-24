@@ -1,5 +1,13 @@
 # Changelog
 
+## [25.30.79](https://github.com/sava-software/solana-version-catalog/compare/25.30.78...25.30.79) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** bump glamSDK to 25.27.0 ([a9c694a](https://github.com/sava-software/solana-version-catalog/commit/a9c694a8dc21b45052e16c77c1ebb164e41fca32))
+* **deps:** bump protobuf-java and protoc to 4.37.1 ([36971e9](https://github.com/sava-software/solana-version-catalog/commit/36971e96194691c564371293c852cf96cc4d473c))
+
 ## [25.30.78](https://github.com/sava-software/solana-version-catalog/compare/25.30.77...25.30.78) (2026-12-21)
 
 
