@@ -98,11 +98,14 @@ resolves ravina-solana, so probing it moved the base library's pin for every
 release of anything above it. Validation still builds it, warm and cold,
 whenever the pin does move.
 
-A changed used module makes a consumer affected. Catalog aliases, bundles,
-plugins, or explicit version aliases changing conservatively make all inspected
-consumers affected, since those can change build behavior outside a runtime
-graph. Imported/inherited BOM models the parser cannot interpret are blocked,
-not guessed at. A resolution failure also blocks classification.
+A release goes only to the consumers of something it changed. A changed used
+module makes a consumer affected. A changed catalog alias, bundle, plugin or
+explicit version alias can change build behavior outside a runtime graph, so it
+affects a consumer whose tracked build files mention a version catalog, whichever
+entry they read. Two uses are not seen: a published plugin that reads the catalog
+on the consumer's behalf, and a library's version read as text for a module that no
+inspected graph holds. Imported/inherited BOM models the parser cannot interpret
+are blocked, not guessed at. A resolution failure also blocks classification.
 
 Apply mode rechecks the clean checkout and unchanged HEAD, edits only the BOM
 pin, resolves the target graphs, and runs the registered validation. Preview, and
@@ -151,7 +154,7 @@ checkout stays blocked until its work has been reviewed and handled locally.
 | UPDATED | The local pin is changed, by this run or by an earlier one it continued from, and the registered validation passed. |
 | CURRENT | The target was already pinned; apply validates it, preview does not. |
 | NEWER | A newer pin was preserved; it was not validated against this target. |
-| UNAFFECTED | No relevant change was found within the documented inspected graphs. |
+| UNAFFECTED | No relevant change was found in the inspected graphs or for the build files. |
 | BLOCKED | A checkout or dependency inspection check failed before any pin edit; the detail gives the reason. |
 | NEEDS REPAIR | Validation of the target failed: after the pin edit, which is retained for repair and review, or for a pin that was already at the target. |
 | IN PROGRESS | Only in a report whose run did not finish: the pin edit and validation had started, or the validation of an edit the run continued from. |

@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.regex.Pattern;
@@ -324,13 +325,52 @@ class PropagationTests {
         expect(f.run("catalog-only", false, TARGET), 0, "WOULD UPDATE");
       }
     });
-    test("public catalog structure changes update conservatively", () -> {
+    test("a changed catalog entry moves the pin only where a build file uses the catalog", () -> {
       try (final var f = new Fixture(false)) {
         f.boms("1");
-        f.config.setProperty("shapeChange", "true");
+        f.config.setProperty("shapeChange", "versionAlias.tool");
         f.saveConfig();
         f.commit();
-        expect(f.run("shape", false, TARGET), 0, "WOULD UPDATE");
+        final var unread = f.run("unread", true, TARGET);
+        expect(unread, 0, "UNAFFECTED");
+        contains(unread.summary, "; no build file here mentions a version catalog, published catalog changed: versionAlias tool: 1 → 2 |");
+        contains(Files.readString(f.pin), "solanaBOMVersion \t= " + OLD);
+        f.write("gradle/tool.gradle", "println savaCatalog.versions.tool.get()\n");
+        f.commit();
+        final var read = f.run("read", false, TARGET);
+        expect(read, 0, "WOULD UPDATE");
+        contains(read.summary, "| WOULD UPDATE | published catalog changed: versionAlias tool: 1 → 2; version catalog mentioned in gradle/tool.gradle |");
+      }
+    });
+    test("changed, added and removed catalog entries are told apart", () -> {
+      final var catalogs = new Properties();
+      for (final var entry : Map.of(
+          "current.shape.versionAlias.same", "1", "target.shape.versionAlias.same", "1",
+          "current.shape.versionAlias.tool", "1", "target.shape.versionAlias.tool", "2",
+          "current.shape.bundle.old", "fixture:leaf", "target.shape.plugin.new", "fixture:1").entrySet()) {
+        catalogs.setProperty(entry.getKey(), entry.getValue());
+      }
+      equal("bundle old: fixture:leaf → removed; plugin new: absent → fixture:1; versionAlias tool: 1 → 2",
+          PropagateCatalog.describe(PropagateCatalog.changedEntries(catalogs)));
+    });
+    test("build files that use a version catalog are found", () -> {
+      try (final var f = new Fixture(false)) {
+        final var users = new TreeMap<String, String>();
+        users.put("build.gradle.kts", "with(savaCatalog) { dependencies { implementation(bundles.all) } }");
+        users.put("gradle/own.gradle", "dependencyResolutionManagement { versionCatalogs { libs { from(published) } } }");
+        users.put("buildSrc/src/main/kotlin/Catalogs.kt", "fun Project.shared() = extensions.getByType<VersionCatalogsExtension>().named(name)");
+        users.put("buildSrc/src/main/java/Tool.java", "String tool(LibrariesForShared l) { return l.getVersions().getTool().get(); }");
+        users.put("buildSrc/src/main/groovy/Tool.groovy", "project.extensions.versionCatalogs.named('shared').findVersion('tool')");
+        for (final var user : users.entrySet()) {
+          f.write(user.getKey(), user.getValue() + "\n");
+        }
+        // A byte that is no UTF-8, as an older source file can hold.
+        Files.write(f.repo.resolve("buildSrc/src/main/java/Tool.java"), new byte[]{'/', '/', (byte) 0xE9, '\n'}, StandardOpenOption.APPEND);
+        // A catalog of the build's own, the published BOM as a platform, and a file that is no build code.
+        f.write("sub/build.gradle.kts", "implementation(libs.versions.tool)\nimplementation(platform(\"software.sava:solana-version-catalog:1\"))\n");
+        f.write("NOTES.md", "savaCatalog.versions.tool\n");
+        f.commit();
+        equal(List.copyOf(users.keySet()), PropagateCatalog.catalogUsers(f.repo));
       }
     });
     test("catalogs are read once per consumer, from a build that could import them", () -> {
@@ -954,7 +994,7 @@ class PropagationTests {
         equal("gradle/sava.properties", f.git("diff", "--name-only"));
       }
     });
-    test("Gradle: a catalog change outside the libraries updates conservatively", () -> {
+    test("Gradle: a catalog change outside the libraries updates a build that uses the catalog", () -> {
       try (final var f = new Fixture(true)) {
         f.boms("1");
         for (final var version : List.of(OLD, TARGET)) {
@@ -965,9 +1005,18 @@ class PropagationTests {
         }
         f.verification();
         f.commit();
+        final var unread = f.run("unread", false, TARGET);
+        expect(unread, 0, "UNAFFECTED");
+        contains(unread.summary, "; no build file here mentions a version catalog, published catalog changed: versionAlias tool: 1 → 2 |");
+        // The consumer's own import, as sava-build's settings plugin makes one, and a read through its accessor.
+        Files.writeString(f.repo.resolve("settings.gradle"), "dependencyResolutionManagement { versionCatalogs { savaCatalog {"
+            + " from(\"software.sava:solana-version-catalog:" + OLD + "\") } } }\n", StandardOpenOption.APPEND);
+        Files.writeString(f.repo.resolve("build.gradle"), "println 'tool ' + savaCatalog.versions.tool.get()\n", StandardOpenOption.APPEND);
+        f.commit();
         final var result = f.run("shape", false, TARGET);
         expect(result, 0, "WOULD UPDATE");
-        contains(result.summary, "catalog aliases, bundles, plugins, or version aliases changed");
+        contains(result.summary, "| WOULD UPDATE | published catalog changed: versionAlias tool: 1 → 2; version catalog mentioned in build.gradle, settings.gradle |");
+        contains(Files.readString(f.root.resolve("shape/fixture/baseline-0.log")), "tool 1");
         final var report = load(f.root.resolve("shape/fixture/baseline-0.properties"));
         equal("1", report.getProperty("current.shape.versionAlias.tool"));
         equal("2", report.getProperty("target.shape.versionAlias.tool"));
@@ -1149,6 +1198,12 @@ class PropagationTests {
       return text;
     }
 
+    void write(final String path, final String text) throws IOException {
+      final var file = repo.resolve(path);
+      Files.createDirectories(file.getParent());
+      Files.writeString(file, text);
+    }
+
     void commit() throws Exception {
       commit("false");
     }
@@ -1311,8 +1366,8 @@ class PropagationTests {
           report.setProperty(role + ".library.fixture:tool", version.equals(OLD) ? "1" : "2");
           report.setProperty(role + ".shape.library.tool", "fixture:tool");
         }
-        if (role.equals("target") && Boolean.parseBoolean(config.getProperty("shapeChange"))) {
-          report.setProperty("target.shape.versionAlias.tool", "22");
+        if (config.containsKey("shapeChange")) {
+          report.setProperty(role + ".shape." + config.getProperty("shapeChange"), version.equals(OLD) ? "1" : "2");
         }
       }
     }

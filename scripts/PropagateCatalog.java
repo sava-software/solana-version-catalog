@@ -61,6 +61,9 @@ public class PropagateCatalog {
       "(?i:\\b(bearer|basic))(\\s+)(?![a-z]+[.)\\]\"'!?:]*(?:[\\s,;]|\\z))[^\\s,;]+");
   /** A scheme word and the white space after it: where a credential may follow, whatever does follow. */
   static final Pattern SCHEME_WORD = Pattern.compile("(?i:\\b(bearer|basic))(\\s+)");
+  /** Build code that uses a version catalog: sava-build's name for the published one, or Gradle's API for any. */
+  static final Pattern CATALOG_USE = Pattern.compile("savaCatalog|[vV]ersionCatalog|LibrariesFor");
+  static final Pattern BUILD_CODE = Pattern.compile("\\.(gradle|kts|kt|java|groovy)$");
   static final String REGISTRY_FIELDS = "path|pin|enabled|builds|gradleArgs|coldResolve|branch|notes|validation\\.[0-9]+";
   /** The child process a shutdown must not leave running in a consumer checkout. */
   static volatile Process running;
@@ -580,15 +583,51 @@ public class PropagateCatalog {
         result.add(module + ": " + old.getOrDefault(module, "absent") + " → " + next.getOrDefault(module, "removed"));
       }
     }
-    if (!prefixed(catalogs, "current.shape.").equals(prefixed(catalogs, "target.shape."))) {
-      result.add("catalog aliases, bundles, plugins, or version aliases changed (conservative update)");
-    }
     final var oldCatalog = prefixed(catalogs, "current.library.");
     final var newCatalog = prefixed(catalogs, "target.library.");
     for (final var module : modules) {
       if (!changed.contains(module) && !Objects.equals(oldCatalog.get(module), newCatalog.get(module))) {
         result.add("catalog version for " + module + ": " + oldCatalog.getOrDefault(module, "absent") +
             " → " + newCatalog.getOrDefault(module, "removed"));
+      }
+    }
+    return result;
+  }
+
+  /** The aliases, bundles, plugins and version aliases that differ between the published catalogs, with their change. */
+  static Map<String, String> changedEntries(final Properties catalogs) {
+    final var old = prefixed(catalogs, "current.shape.");
+    final var next = prefixed(catalogs, "target.shape.");
+    final var names = new TreeSet<>(old.keySet());
+    names.addAll(next.keySet());
+    final var result = new TreeMap<String, String>();
+    for (final var name : names) {
+      if (!Objects.equals(old.get(name), next.get(name))) {
+        result.put(name, old.getOrDefault(name, "absent") + " → " + next.getOrDefault(name, "removed"));
+      }
+    }
+    return result;
+  }
+
+  static String describe(final Map<String, String> changed) {
+    return changed.entrySet().stream()
+        .map(e -> e.getKey().replaceFirst("\\.", " ") + ": " + e.getValue())
+        .collect(Collectors.joining("; "));
+  }
+
+  /**
+   * The checkout's tracked build files that use a version catalog. Text cannot tell which entry a build
+   * reads, since a lookup can be computed and a group of accessors passed on, but a build that never
+   * mentions a catalog reads none.
+   */
+  static List<String> catalogUsers(final Path repo) throws Exception {
+    final var result = new ArrayList<String>();
+    for (final var name : gitRaw(repo, "ls-files", "-z").split("\0")) {
+      final var file = repo.resolve(name);
+      // What is searched for is ASCII, and Latin-1 decodes a file of any encoding.
+      if (BUILD_CODE.matcher(name).find() && Files.isRegularFile(file) &&
+          CATALOG_USE.matcher(Files.readString(file, StandardCharsets.ISO_8859_1)).find()) {
+        result.add(name);
       }
     }
     return result;
@@ -1045,13 +1084,19 @@ public class PropagateCatalog {
         modules |= !lines(report.getProperty("modules", "")).isEmpty();
         detail.addAll(impact(report, catalogs, before.version, args.version));
       }
+      final var changed = changedEntries(catalogs);
+      final var users = changed.isEmpty() ? List.<String>of() : catalogUsers(repo);
+      if (!users.isEmpty()) {
+        detail.add("published catalog changed: " + describe(changed) + "; version catalog mentioned in " + String.join(", ", users));
+      }
       if (!modules) {
         throw new Blocked("No published module in any inspected graph; dependency use cannot be established");
       }
       unchanged(repo, head, pin, before.source, false);
       if (detail.isEmpty()) {
         row.status = "UNAFFECTED";
-        row.detail = "No changed dependency in the inspected graphs";
+        row.detail = "No changed dependency in the inspected graphs" + (changed.isEmpty() ? ""
+            : "; no build file here mentions a version catalog, published catalog changed: " + describe(changed));
         return;
       }
       final var changes = String.join("; ", detail);
