@@ -1,5 +1,12 @@
 # Changelog
 
+## [25.30.81](https://github.com/sava-software/solana-version-catalog/compare/25.30.80...25.30.81) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** bump savaIDLClients to 25.21.1 ([055c62e](https://github.com/sava-software/solana-version-catalog/commit/055c62ec4a78d1a0aaa7482eba2c484ca161571c))
+
 ## [25.30.80](https://github.com/sava-software/solana-version-catalog/compare/25.30.79...25.30.80) (2026-12-24)
 
 
